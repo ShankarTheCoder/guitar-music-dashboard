@@ -734,6 +734,14 @@ export default function Page() {
     if (playerVideo && !minimized) watchRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }, [playerVideo, minimized])
 
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.hidden) sendPlayerCommand('pauseVideo')
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => document.removeEventListener('visibilitychange', onVisibility)
+  }, [])
+
   // MediaSession (headset / notification controls) for the playing video.
   useEffect(() => {
     if ('mediaSession' in navigator && playerVideo) {
@@ -742,9 +750,9 @@ export default function Page() {
         artist: playerVideo.channel,
         album: 'PlayTube',
       })
-      navigator.mediaSession.setActionHandler('nexttrack', playNext)
-      navigator.mediaSession.setActionHandler('previoustrack', playPrev)
-      navigator.mediaSession.setActionHandler('play', () => sendPlayerCommand('playVideo'))
+      navigator.mediaSession.setActionHandler('nexttrack', () => { if (!document.hidden) playNext() })
+      navigator.mediaSession.setActionHandler('previoustrack', () => { if (!document.hidden) playPrev() })
+      navigator.mediaSession.setActionHandler('play', () => { if (!document.hidden) sendPlayerCommand('playVideo') })
       navigator.mediaSession.setActionHandler('pause', () => sendPlayerCommand('pauseVideo'))
       navigator.mediaSession.playbackState = playing ? 'playing' : 'paused'
     }

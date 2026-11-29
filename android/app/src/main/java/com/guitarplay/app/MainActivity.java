@@ -75,8 +75,7 @@ public final class MainActivity extends Activity {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 if (request.isForMainFrame() && request.hasGesture() && isDashboard(view.getUrl())
                         && (ORIGIN + "/local-music").equals(request.getUrl().toString())) {
-                    view.evaluateJavascript("document.querySelector('.yt-player iframe')?.contentWindow.postMessage(JSON.stringify({event:'command',func:'pauseVideo',args:[]}),'https://www.youtube.com')", null);
-                    setPlaying(false);
+                    pauseDashboardVideo();
                     startActivity(new Intent(MainActivity.this, LocalMusicActivity.class));
                     return true;
                 }
@@ -309,6 +308,18 @@ public final class MainActivity extends Activity {
     @Override public void onPictureInPictureModeChanged(boolean inPip, Configuration config) {
         super.onPictureInPictureModeChanged(inPip, config);
         webView.evaluateJavascript("document.documentElement.classList.toggle('android-pip'," + inPip + ")", null);
+    }
+
+    private void pauseDashboardVideo() {
+        if (isDashboard(webView.getUrl())) {
+            webView.evaluateJavascript("document.querySelector('.yt-player iframe')?.contentWindow.postMessage(JSON.stringify({event:'command',func:'pauseVideo',args:[]}),'https://www.youtube.com')", null);
+        }
+        setPlaying(false);
+    }
+
+    @Override protected void onStop() {
+        pauseDashboardVideo();
+        super.onStop();
     }
 
     @Override protected void onDestroy() {
